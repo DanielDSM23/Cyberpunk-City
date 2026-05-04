@@ -90,7 +90,12 @@ export default function WeatherTower() {
     const unsub = eventBus.on("hacker:command", handler);
     // Puis, emettre 'weather:change' avec le payload:
     // { condition, intensity, temperature, toxicity }
-    //
+    eventBus.emit('weather:change', {
+        condition: weather.condition,
+        intensity: weather.intensity,
+        temperature: weather.temperature,
+        toxicity: weather.toxicity,
+    });
     // N'oublie pas le cleanup: return () => eventBus.off('hacker:command', handler)
 
     return () => {
@@ -100,12 +105,14 @@ export default function WeatherTower() {
 
   const handleSimulate = () => {
     // TODO: emettre un event pour simuler une tempete
-    console.log("[WeatherTower] simulate button clicked");
+    console.log("[WeatherTower] simulate button clicked");       
+    eventBus.emit('hacker:command', { command: 'storm', level:'3'});
   };
 
   const handleReset = () => {
     // TODO: emettre un event pour reset la meteo
     console.log("[WeatherTower] reset button clicked");
+    eventBus.emit('hacker:command', { command: 'reset'});
   };
 
   return (
