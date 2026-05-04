@@ -1,39 +1,39 @@
-import React, { useState, useEffect } from 'react';
-import eventBus from 'shared/eventBus';
-import './WeatherTower.css';
+import React, { useState, useEffect } from "react";
+import eventBus from "shared/eventBus";
+import "./WeatherTower.css";
 
 const WEATHER_STATES = {
   normal: {
-    condition: 'clear',
+    condition: "clear",
     temperature: 18,
     toxicity: 0,
     intensity: 0,
-    label: 'NORMAL',
-    icon: '🌙',
+    label: "NORMAL",
+    icon: "🌙",
   },
   crisis: {
-    condition: 'storm',
+    condition: "storm",
     temperature: -3,
     toxicity: 42,
     intensity: 72,
-    label: 'CRISE',
-    icon: '⚡',
+    label: "CRISE",
+    icon: "⚡",
   },
   danger: {
-    condition: 'acid',
+    condition: "acid",
     temperature: -8,
     toxicity: 87,
     intensity: 95,
-    label: 'DANGER',
-    icon: '☢️',
+    label: "DANGER",
+    icon: "☢️",
   },
   love: {
-    condition: 'rainbow',
+    condition: "rainbow",
     temperature: 22,
     toxicity: 0,
     intensity: 10,
-    label: 'LOVE',
-    icon: '🌈',
+    label: "LOVE",
+    icon: "🌈",
   },
 };
 
@@ -46,32 +46,75 @@ export default function WeatherTower() {
     // Quand command = 'storm max' → passer en mode DANGER
     // Quand command = 'love' → passer en mode LOVE
     // Quand command = 'reset' → revenir au mode NORMAL
+    // let command;
     //
+    //   storm     → { command: 'storm', level: 2 }
+    //   storm max → { command: 'storm', level: 3 }
+    //   blackout  → { command: 'blackout', level: 2 }
+    //   riot      → { command: 'riot', level: 2 }
+    //   drones    → { command: 'drones', level: 1 }
+    //   love      → { command: 'love', level: 1 }
+    //   reset     → { command: 'reset', level: 0 }
+
+    const handler = (payload) => {
+      const { command, level } = payload;
+      switch (command) {
+        case "storm":
+          if (level == 2) {
+            setWeather(WEATHER_STATES.crisis);
+          } else if (level == 3) {
+            setWeather(WEATHER_STATES.danger);
+          } else {
+            console.log(`level no convered ${level}`);
+          }
+          break;
+        case "blackout":
+          console.log(`no weather state corresponding to ${command}`);
+          break;
+        case "riot":
+          console.log(`no weather state corresponding to ${command}`);
+          break;
+        case "drones":
+          console.log(`no weather state corresponding to ${command}`);
+          break;
+        case "love":
+          setWeather(WEATHER_STATES.love);
+          break;
+        case "reset":
+          setWeather(WEATHER_STATES.normal);
+          break;
+        default:
+          console.log(`Does not correspond to any registered command ${expr}.`);
+      }
+    };
+    const unsub = eventBus.on("hacker:command", handler);
     // Puis, emettre 'weather:change' avec le payload:
     // { condition, intensity, temperature, toxicity }
     //
     // N'oublie pas le cleanup: return () => eventBus.off('hacker:command', handler)
 
     return () => {
-      // cleanup ici
+      eventBus.off("hacker:command", handler);
     };
   }, []);
 
   const handleSimulate = () => {
     // TODO: emettre un event pour simuler une tempete
-    console.log('[WeatherTower] simulate button clicked');
+    console.log("[WeatherTower] simulate button clicked");
   };
 
   const handleReset = () => {
     // TODO: emettre un event pour reset la meteo
-    console.log('[WeatherTower] reset button clicked');
+    console.log("[WeatherTower] reset button clicked");
   };
 
   return (
     <div className={`weather-tower weather-${weather.condition}`}>
       <div className="weather-header">
         <span className="weather-label">WEATHER TOWER</span>
-        <span className={`weather-status ${weather.condition}`}>{weather.label}</span>
+        <span className={`weather-status ${weather.condition}`}>
+          {weather.label}
+        </span>
       </div>
 
       <div className="weather-content">
@@ -98,15 +141,15 @@ export default function WeatherTower() {
           SIMULATE STORM
         </button>
 
-        {(weather.condition === 'storm' || weather.condition === 'acid') && (
+        {(weather.condition === "storm" || weather.condition === "acid") && (
           <button className="ctrl-btn reset-btn" onClick={handleReset}>
             RESET
           </button>
         )}
       </div>
 
-      {weather.condition === 'storm' && <div className="rain-effect" />}
-      {weather.condition === 'acid' && <div className="acid-rain-effect" />}
+      {weather.condition === "storm" && <div className="rain-effect" />}
+      {weather.condition === "acid" && <div className="acid-rain-effect" />}
     </div>
   );
 }
