@@ -55,7 +55,7 @@ export default function WeatherTower() {
     //   drones    → { command: 'drones', level: 1 }
     //   love      → { command: 'love', level: 1 }
     //   reset     → { command: 'reset', level: 0 }
-
+    let unsub;
     const handler = (payload) => {
       const { command, level } = payload;
       switch (command) {
@@ -87,7 +87,7 @@ export default function WeatherTower() {
           console.log(`Does not correspond to any registered command ${expr}.`);
       }
     };
-    const unsub = eventBus.on("hacker:command", handler);
+    unsub = eventBus.on("hacker:command", handler);
     // Puis, emettre 'weather:change' avec le payload:
     // { condition, intensity, temperature, toxicity }
     eventBus.emit('weather:change', {
@@ -99,7 +99,7 @@ export default function WeatherTower() {
     // N'oublie pas le cleanup: return () => eventBus.off('hacker:command', handler)
 
     return () => {
-      eventBus.off("hacker:command", handler);
+      eventBus.off("hacker:command", () => unsub());
     };
   }, []);
 
